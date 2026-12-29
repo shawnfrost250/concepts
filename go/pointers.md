@@ -94,3 +94,189 @@ func CurrencyNew(c *Currency) *CurrencyStore {
 * * `func (c *CurrencyStore) Load()` -> It simply run the "`.Load()`" command of the atomic pointer, using our atomic pointer. Well, the only thing it does, is takes the information (Value) from that "box" and gives it to us.
 * * `func CurrencyNew(c *Currency) *CurrencyStore` -> Well, this is not forced to create, but we do it for a reason, it's only job is to simply check if we provided it a start-up `*Currency` struct, so it can store it and start with the given data, else we will start with the empty struct (in which it will take it and insert data, storing them - so it's mostly a 'soon-to-be-full' structure). Here we don't really need it, since it's not like we want to fill each currency rate by hand, this is useful in stuff as key-reroll, where leaving the key empty at start-up can cause breaches as empty hashing via hmac.
 * * **What to do afterwards** -> Simply use the same domain via a pointer, and then use `c.Load()` to get the current data of that pointer.
+
+## Practical Exercise
+## EASY
+* **Exercise:**
+```go
+func main() {
+    a := 10
+    b := a
+    p := &a
+
+    *p = 20
+    b = 30
+
+    fmt.Println(a)
+    fmt.Println(b)
+    fmt.Println(*p)
+}
+```
+* **Step-by-step Explanation:**
+* * `a := 10` -> `a` has a value of 10
+* * `b := a` -> `b` has the value of `a` (10)
+* * `p := &a` -> `p` points at `a`'s address (x100c <- mock address)
+* * `*p = 20` -> `p` overwrites the value of `a` to 20 (since it uses `*` (a pointer))
+* * `b = 30` -> `b` overwrite's it's value to 30
+* **Output:**
+```go
+20 // a = 20
+30 // b = 30
+20 // p = x100c (the address of 'a') | *p = 20 (the value of 'a')
+```
+
+### MEDIUM
+* **Exercise:**
+```go
+func main() {
+    a := 10
+    b := 20
+
+    p := &a
+    q := p
+
+    *q = 30
+    p = &b
+    *p = 40
+    *q += 10
+
+    fmt.Println(a)
+    fmt.Println(b)
+    fmt.Println(*p)
+    fmt.Println(*q)
+    fmt.Println(p == q)
+}
+```
+* **Step-by-step Explanation:**
+* * `a := 10` -> `a` has value of 10
+* * `b := 20` -> `b` has value of 20
+* * `p := &a` -> `p` points at `a`'s address (x100c)
+* * `q := p` -> `q` steals `p` value (which is `a`'s address - x100c)
+* * `*q = 30` -> `q` overwrite `a`'s value to 30
+* * `p = &b` -> `p` gets bored and changes it's value to `b`'s address
+* * `*p = 40` -> `p` overwrites `b`'s value to 40
+* * `*q += 10` -> `q` overwrites `a`'s value to 40 (adds up 10 to 30)
+* **Output:**
+```go
+40 // a = 40
+40 // b = 40
+40 // p = x110c (the address of 'b') | *p = 40 
+40 // q = x100c (the address of 'a') | *q = 40
+false // p (x110c) == q (x100c) -> false, they hold two different addresses (if it was '*p == *q', then it would've been 'true')
+```
+
+### HARD (I change declaration method, writing more might confuse more)
+* **Exercise:**
+```go
+func main() {
+    a := 5
+    b := 10
+    c := 15
+
+    p := &a
+    q := &b
+    r := &p
+
+    **r = 20
+    *r = q
+    **r += 5
+
+    q = &c
+    *q = *p + a
+    *r = &a
+    **r += *q
+
+    fmt.Println(a, b, c)
+    fmt.Println(*p, *q, **r)
+    fmt.Println(p == q)
+    fmt.Println(*r == p)
+}
+```
+* **Step-by-step diagram:**
+```go
+`a` -> 5 -> 20 -> 55
+`b` -> 10 -> 15
+`c` -> 15 -> 35
+
+`p` -> `a` -> `b` -> `a`
+`q` -> `b` -> `c`
+`r` -> `p`
+```
+* **Output:**
+```go
+55 15 35
+55 35 55
+false
+true // *r = value of p (which is the address of a)
+```
+
+### MIKO
+* **Author's Note** -> Uhm, do it if you're bored, I had a pretty good time doing it. Well, chin up and good luck.
+* **Exercise:**
+```go
+func main() {
+    a := 1
+    b := 2
+    c := 3
+
+    p := &a
+    q := &b
+    r := &c
+
+    pp := &p
+    qq := &q
+    ppp := &pp
+
+    ***ppp += *q
+    **ppp = r
+    **qq += **pp
+
+    *ppp = qq
+    ***ppp += *p
+
+    *qq = &a
+    **pp += **qq
+
+
+    p = q
+    *ppp = &r
+
+    ***ppp += *p
+    **ppp = &b
+    ***ppp += **qq
+
+    fmt.Println(a, b, c)
+    fmt.Println(*p, *q, *r)
+    fmt.Println(**pp, **qq, ***ppp)
+
+    fmt.Println(p == q)
+    fmt.Println(q == r)
+    fmt.Println(pp == qq)
+    fmt.Println(*ppp == pp)
+}
+```
+* **Step-by-step Explanation:**
+```go
+`a` -> 1 -> 3 -> 6
+`b` -> 2 -> 5 -> 8 -> 14
+`c` -> 3 -> 9
+
+`p` -> `a` -> `c` -> `a`
+`q` -> `b` -> `a`
+`r` -> `c` -> `b`
+
+`pp` -> `p` -> `q` -> `r`
+`qq` -> `q`
+`ppp` -> `pp`
+```
+* **Output:**
+```go
+6 14 9
+6 6 14
+14 6 14
+
+true
+false
+false
+true
+```
