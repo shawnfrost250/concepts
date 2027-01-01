@@ -8,10 +8,11 @@ Instead of cluttering project repositories (`yashiro-miko`, `prolepsis`, `kimish
 
 * **`distributes-systems`** -> [CLICK ME](https://github.com/shawnfrost25/concepts/tree/main/distributed-systems)
 * **`observability/`** -> [CLICK ME](https://github.com/shawnfrost25/concepts/tree/main/observability)
-* **`messaging/`** -> CLICK ME
-* **`policy-engines/`** -> CLICK ME
+* **`messaging/`** -> [CLICK ME](https://github.com/shawnfrost25/concepts/tree/main/messaging)
+* **`go/`** -> [CLICK ME](https://github.com/shawnfrost25/concepts/tree/main/go)
 * **`background-jobs/`** -> [CLICK ME](https://github.com/shawnfrost25/concepts/tree/main/background-jobs)
-* **`cloud-iam/`** -> [CLICK ME](https://github.com/shawnfrost25/concepts/tree/main/cloud-iam)
+* **`cloud/`** -> [CLICK ME](https://github.com/shawnfrost25/concepts/tree/main/cloud)
+* **`crypto/`** -> [CLICK ME](https://github.com/shawnfrost25/concepts/tree/main/crypto)
 
 ---
 
